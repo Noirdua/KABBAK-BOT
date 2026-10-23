@@ -20,7 +20,7 @@ function addVisibilityOption(option) {
   if (Array.isArray(option.options)) {
     option.options = option.options.map(addVisibilityOption);
   }
-  if (option.type === 1 && !['reply', 'login', 'config', 'tarot', 'text', 'iching', 'quiz'].includes(option.name)) {
+  if (option.type === 1 && !['reply', 'login', 'status', 'logout', 'config', 'tarot', 'text', 'iching', 'quiz'].includes(option.name)) {
     const options = Array.isArray(option.options) ? option.options : [];
     if (!options.some((entry) => entry.name === 'visibility')) {
       option.options = [...options, VISIBILITY_OPTION];
@@ -43,6 +43,16 @@ const commands = [
         type: 1,
         name: 'config',
         description: 'Account settings: API key and whether replies are public or private',
+      },
+      {
+        type: 2,
+        name: 'api',
+        description: 'Log in with your own KABBAK API key',
+        options: [
+          { type: 1, name: 'login', description: 'Save your API key (private form, never shown in chat)' },
+          { type: 1, name: 'status', description: 'Check whether your saved API key is accepted' },
+          { type: 1, name: 'logout', description: 'Remove your saved API key' },
+        ],
       },
       {
         type: 1,
