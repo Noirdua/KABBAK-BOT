@@ -87,7 +87,7 @@ Discord and Matrix can run in the same process. Either platform is enough to sta
 ## Inviting the Discord bot
 - In Discord Dev Portal > OAuth2 > URL Generator
 - Scopes: `bot` + `applications.commands`
-- Bot Permissions: Send Messages, Embed Links
+- Bot Permissions: Send Messages, Embed Links, Attach Files (card images are uploaded as attachments)
 
 ## Matrix login
 
@@ -176,6 +176,7 @@ Each adapter should:
 
 ## Notes
 - Saved user keys live in `storage/users.json`, encrypted at rest. `storage/` is gitignored.
-- Card images still use the bot key in the public asset URL so personal keys are never leaked to a CDN/image proxy.
+- Card images are downloaded by the bot (API key in the `x-api-key` header, sent only to `KABBAK_API_URL`'s origin) and uploaded as attachments (`attachment://…` in embeds). No key ever appears in a URL posted to Discord or Matrix. Images over `KABBAK_ATTACHMENT_MAX_BYTES` (default 8 MB) are skipped.
+- If an older version of the bot ran publicly, its Discord messages contain the bot key in image URLs: rotate `KABBAK_API_KEY` (see the PR / API `scripts/manage-accounts` or Admin → Clients).
 - Run only one Discord bot instance per token.
 - After changing slash commands, run `npm run register`.
