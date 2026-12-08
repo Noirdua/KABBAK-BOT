@@ -1,5 +1,7 @@
 # KABBAK Bot
 
+[![CI](https://github.com/Noirdua/KABBAK-BOT/actions/workflows/ci.yml/badge.svg)](https://github.com/Noirdua/KABBAK-BOT/actions/workflows/ci.yml)
+
 Chat bot that exposes KABBAK-API features. Discord and Matrix are live adapters; Telegram can share the same command core later.
 
 Command logic, KABBAK API calls, saved keys, and location live in `lib/`. Each chat network is a thin adapter under `platforms/` that turns those results into native messages.
