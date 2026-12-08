@@ -14,6 +14,7 @@ const {
 } = require('discord.js');
 const { accountId } = require('../lib/user-store');
 const { asList, truncate } = require('../lib/cards');
+const { urlHasCredential } = require('../lib/kabbak-api');
 const { suggest, getSpreadOptions, getDeckOptions, getTextCatalog, getSectionVerses, verseNumber, getQuizCategories } = require('../lib/catalog');
 const { dispatch, completeApiLogin, answerQuiz, createQuizRound, recordQuizAnswer, gradeQuizRound } = require('../lib/commands');
 
@@ -176,7 +177,10 @@ function toEmbed(payload) {
       inline: !!field.inline,
     })));
   }
-  if (payload.imageUrl) embed.setImage(payload.imageUrl);
+  // Embed URLs are stored in the message and fetched by Discord's proxy, so a
+  // URL carrying a key would leak it; such images are dropped (commands send
+  // API images as attachments instead).
+  if (payload.imageUrl && !urlHasCredential(payload.imageUrl)) embed.setImage(payload.imageUrl);
   if (payload.footer) embed.setFooter({ text: truncate(payload.footer, 2048) });
   return embed;
 }
@@ -1041,3 +1045,5 @@ async function start() {
 }
 
 module.exports = { start };
+// Exposed for tests.
+module.exports.__test = { toEmbed, dispatchPayload };

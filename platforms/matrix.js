@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const axios = require('axios');
+const { fetchAsset, ATTACHMENT_MAX_BYTES } = require('../lib/kabbak-api');
 
 // matrix-bot-sdk eagerly loads its native E2EE crypto module, but that binary is
 // platform-specific and its installer swallows download failures. The bot never
@@ -290,9 +290,10 @@ async function sendImage(client, roomId, { buffer, name, contentType, url }) {
   if (buffer?.length) {
     mxc = await uploadBuffer(client, buffer, filename, mime);
   } else if (/^https?:\/\//i.test(String(url || ''))) {
-    const res = await axios.get(url, { responseType: 'arraybuffer', timeout: 20000, maxContentLength: 8_000_000 });
-    const data = Buffer.from(res.data);
-    mime = String(res.headers['content-type'] || mime).split(';')[0];
+    // fetchAsset sends the API key as a header (API origin only), so URLs never
+    // need to carry it, and bounds the download size.
+    const { buffer: data, contentType: fetchedType } = await fetchAsset(url, { maxBytes: ATTACHMENT_MAX_BYTES });
+    mime = fetchedType || mime;
     size = data.length;
     mxc = await uploadBuffer(client, data, filename, mime);
   }
