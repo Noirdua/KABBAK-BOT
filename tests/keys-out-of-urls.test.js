@@ -162,6 +162,16 @@ describe('/kabbak tarot card', () => {
     }
     assert.ok(apiRequests.some((request) => request.url.startsWith('/api/v1/assets/') && request.key === BOT_KEY));
   });
+
+  test('a personal key is used for the card image, not the shared bot key', async () => {
+    const personal = 'personal-key-987';
+    const image = await api.resolveCardImage('empress', '', personal);
+    apiRequests = [];
+    await api.fetchImageAttachment(image.url, 'card', personal);
+    const asset = apiRequests.find((request) => request.url.startsWith('/api/v1/assets/'));
+    assert.equal(asset?.key, personal);
+    assert.ok(!asset.url.includes(personal));
+  });
 });
 
 describe('Discord embeds', () => {

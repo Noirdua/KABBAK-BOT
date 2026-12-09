@@ -249,12 +249,14 @@ function optionValue(interaction, name) {
 async function handleAutocomplete(interaction) {
   try {
     const focused = interaction.options.getFocused(true);
+    const group = interaction.options?.getSubcommandGroup?.(false) || '';
     const choices = await suggest(String(focused?.name || ''), focused?.value, {
         source: optionValue(interaction, 'source'),
         work: optionValue(interaction, 'work'),
         section: optionValue(interaction, 'section'),
         country: optionValue(interaction, 'country'),
         region: optionValue(interaction, 'region'),
+        system: group === 'iching' ? 'iching' : 'tarot',
     }, { autocomplete: true });
     await interaction.respond(choices);
   } catch (error) {
